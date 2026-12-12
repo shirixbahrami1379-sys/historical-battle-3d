@@ -9,10 +9,10 @@
 </head>
 <body>
 <div id="scene"></div>
-<div id="panel"><div class="card"><strong>نبرد تاریخی</strong><br>بازسازی سینمایی سه‌بعدی<br><span id="status">آماده‌سازی میدان نبرد…</span></div><div class="card">سپاه سرخ 🔴<br>در برابر<br>سپاه آبی 🔵</div></div>
+<div id="panel"><div class="card"><strong>نبرد تاریخی</strong><br>بازسازی سینمایی سه‌بعدی<br>سواره‌نظام هخامنشی<br><span id="status">آماده‌سازی میدان نبرد…</span></div><div class="card">سپاه سرخ 🔴<br>در برابر<br>سپاه آبی 🔵</div></div>
 <div id="hint">با دکمه‌ها زاویه دوربین را تغییر بده؛ برای ضبط، شروع ضبط را بزن.</div>
 <div id="controls"><button id="play">شروع / توقف نبرد</button><button id="camera">تغییر زاویه دوربین</button><button id="record">شروع ضبط</button></div>
-<div id="overlay"><div><h2>نبرد تاریخی سه‌بعدی</h2><p>صحنه‌ی نبرد سینمایی با دو سپاه، پرچم‌ها، حرکت نیروها، گردوغبار و دوربین متحرک. برای بارگذاری صحنه به اینترنت نیاز است.</p><button id="enter">ورود به میدان نبرد</button></div></div>
+<div id="overlay"><div><h2>نبرد تاریخی سه‌بعدی</h2><p>صحنه‌ی نبرد سینمایی با دو سپاه و یورش ۱۲ سوارکار هخامنشی با اسب، نیزه، سپر و حرکت چهارنعل. برای بارگذاری صحنه به اینترنت نیاز است.</p><button id="enter">ورود به میدان نبرد</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
@@ -26,12 +26,35 @@ const red=mat(0x8d2922),blue=mat(0x243f70),skin=mat(0xb98259),metal=mat(0x777b78
 const soldiers=[];
 function makeSoldier(x,z,team,i){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.23,.3,.85,8),team===0?red:blue);body.position.y=.85;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),skin);head.position.y=1.45;head.castShadow=true;g.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.245,10,6,0,Math.PI*2,0,Math.PI/2),metal);helmet.position.y=1.55;g.add(helmet);const shield=new THREE.Mesh(new THREE.BoxGeometry(.48,.65,.12),team===0?mat(0x9d6a31):mat(0x9aa2a8));shield.position.set(team===0?.34:-.34,.83,.18);g.add(shield);const spear=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.65,6),dark);spear.position.set(team===0?-.28:.28,1.5,-.12);spear.rotation.z=.12;g.add(spear);const tip=new THREE.Mesh(new THREE.ConeGeometry(.09,.24,6),metal);tip.position.set(team===0?-.28:.28,2.35,-.12);g.add(tip);g.position.set(x,0,z);g.userData={team,baseX:x,baseZ:z,phase:i*.7};scene.add(g);soldiers.push(g)}
 for(let i=0;i<54;i++){let row=Math.floor(i/9),col=i%9;makeSoldier(-12+col*1.15,-13+row*1.45,0,i);makeSoldier(12-col*1.15,13-row*1.45,1,i)}
+
+const cavalry=[];
+function makePersianHorse(x,z,i){
+ const g=new THREE.Group(),coat=mat(i%3===0?0x5b3828:0x79503a),mane=mat(0x211914),cloth=mat(0x8c2520),goldTrim=mat(0xd0a34d);
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),coat);torso.scale.set(.95,.48,.38);torso.position.y=1.12;torso.castShadow=true;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,.82,9),coat);neck.position.set(.68,1.55,0);neck.rotation.z=-.48;neck.castShadow=true;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),coat);head.scale.set(1.15,.72,.72);head.position.set(1.02,1.9,0);g.add(head);
+ const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),coat);muzzle.position.set(1.23,1.78,0);g.add(muzzle);
+ const maneMesh=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.48),mane);maneMesh.position.set(.58,1.95,0);maneMesh.rotation.z=-.45;g.add(maneMesh);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(.16,.8,7),mane);tail.position.set(-.98,1.15,0);tail.rotation.z=Math.PI/2;g.add(tail);
+ const legs=[];
+ for(const lx of [-.62,.62])for(const lz of [-.22,.22]){const pivot=new THREE.Group();pivot.position.set(lx,.92,lz);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.055,.82,7),coat);leg.position.y=-.38;leg.castShadow=true;pivot.add(leg);const hoof=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.18),dark);hoof.position.set(0,-.79,0);pivot.add(hoof);g.add(pivot);legs.push(pivot)}
+ const saddle=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.58),cloth);saddle.position.set(-.05,1.55,0);g.add(saddle);
+ const rider=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.2,.27,.72,8),cloth);body.position.y=2.02;body.castShadow=true;rider.add(body);
+ const headR=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skin);headR.position.y=2.53;rider.add(headR);
+ const helmetR=new THREE.Mesh(new THREE.ConeGeometry(.22,.32,8),goldTrim);helmetR.position.y=2.76;rider.add(helmetR);
+ const shieldR=new THREE.Mesh(new THREE.CircleGeometry(.29,10),goldTrim);shieldR.position.set(-.25,2.12,.27);rider.add(shieldR);
+ const lance=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.25,6),dark);lance.position.set(.22,2.65,-.12);lance.rotation.z=-.16;rider.add(lance);
+ const lanceTip=new THREE.Mesh(new THREE.ConeGeometry(.085,.28,6),metal);lanceTip.position.set(.4,3.77,-.12);lanceTip.rotation.z=-.16;rider.add(lanceTip);
+ g.add(rider);g.position.set(x,0,z);g.userData={legs,baseX:x,baseZ:z,phase:i*.8};scene.add(g);cavalry.push(g);
+}
+for(let i=0;i<12;i++)makePersianHorse(-23-(i%3)*1.1,-9+Math.floor(i/3)*3.1,i);
+
 function flag(x,z,color){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5,8),gold);pole.position.set(x,2.5,z);scene.add(pole);const cloth=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.2),new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide,roughness:.8}));cloth.position.set(x+1,4,z);scene.add(cloth);return cloth}
 const flags=[flag(-17,-17,0x9f2722),flag(17,17,0x294d8a)];
 const debris=new THREE.Group();for(let i=0;i<65;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.6,0),mat(i%2?0x66513b:0x9d8867));m.position.set((Math.random()-.5)*75,.15,(Math.random()-.5)*70);m.scale.y=.35;m.castShadow=true;debris.add(m)}scene.add(debris);
 const dust=[];const dustMat=new THREE.MeshBasicMaterial({color:0xb99b70,transparent:true,opacity:.22,depthWrite:false});for(let i=0;i<90;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.16+Math.random()*.3,6,5),dustMat);p.position.set((Math.random()-.5)*34,.3+Math.random()*3,(Math.random()-.5)*34);p.userData={v:.15+Math.random()*.5,phase:Math.random()*6};scene.add(p);dust.push(p)}
 let running=false,elapsed=0,camMode=0,recorder=null,chunks=[];
-function animate(){requestAnimationFrame(animate);if(running)elapsed+=.016;soldiers.forEach(s=>{const t=s.userData.team,phase=s.userData.phase,advance=running?Math.min(elapsed*.18,5):0,target=t===0?-12+advance:12-advance;s.position.x=s.userData.baseX+(target-s.userData.baseX)*.35+Math.sin(elapsed*2+phase)*.12;s.position.z=s.userData.baseZ+Math.sin(elapsed*2.5+phase)*.08;s.rotation.y=(t===0?0:Math.PI)+Math.sin(elapsed*2+phase)*.08;s.rotation.z=running?Math.sin(elapsed*7+phase)*.035:0});dust.forEach(p=>{p.position.y=.4+((elapsed*p.userData.v+p.userData.phase)%4);p.position.x+=Math.sin(elapsed+p.userData.phase)*.002});flags.forEach((f,i)=>f.rotation.y=Math.sin(elapsed*2+i)*.12);if(camMode===0){camera.position.lerp(new THREE.Vector3(Math.sin(elapsed*.09)*7,24,48),.018);camera.lookAt(0,0,0)}else if(camMode===1){camera.position.lerp(new THREE.Vector3(0,15,31),.025);camera.lookAt(0,1,0)}else{camera.position.lerp(new THREE.Vector3(32,18,8),.025);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(running)elapsed+=.016;soldiers.forEach(s=>{const t=s.userData.team,phase=s.userData.phase,advance=running?Math.min(elapsed*.18,5):0,target=t===0?-12+advance:12-advance;s.position.x=s.userData.baseX+(target-s.userData.baseX)*.35+Math.sin(elapsed*2+phase)*.12;s.position.z=s.userData.baseZ+Math.sin(elapsed*2.5+phase)*.08;s.rotation.y=(t===0?0:Math.PI)+Math.sin(elapsed*2+phase)*.08;s.rotation.z=running?Math.sin(elapsed*7+phase)*.035:0});dust.forEach(p=>{p.position.y=.4+((elapsed*p.userData.v+p.userData.phase)%4);p.position.x+=Math.sin(elapsed+p.userData.phase)*.002});cavalry.forEach(h=>{const d=h.userData,charge=running?Math.min(elapsed*.72,20):0;h.position.x=d.baseX+charge;h.position.z=d.baseZ+Math.sin(elapsed*3+d.phase)*.13;h.rotation.y=0;d.legs.forEach((leg,j)=>{leg.rotation.z=running?Math.sin(elapsed*10+d.phase+j*Math.PI)*.48:0})});flags.forEach((f,i)=>f.rotation.y=Math.sin(elapsed*2+i)*.12);if(camMode===0){camera.position.lerp(new THREE.Vector3(Math.sin(elapsed*.09)*7,24,48),.018);camera.lookAt(0,0,0)}else if(camMode===1){camera.position.lerp(new THREE.Vector3(0,15,31),.025);camera.lookAt(0,1,0)}else{camera.position.lerp(new THREE.Vector3(32,18,8),.025);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
 animate();
 document.querySelector('#enter').onclick=()=>{document.querySelector('#overlay').style.display='none';status.textContent='میدان نبرد آماده است'};
 document.querySelector('#play').onclick=()=>{running=!running;status.textContent=running?'نیروها در حال پیشروی هستند':'نبرد متوقف شد'};
